@@ -3,7 +3,7 @@
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
-update ic_interno.avisos set funcao = 'https://xpgfdlguyvxwusjbkcjs.supabase.co/functions/v1/ic-avisos';
+update ic_interno.avisos set funcao = 'https://ehkhbjrdijzzrguvlrgm.supabase.co/functions/v1/ic-avisos';
 
 create or replace function ic_interno.chamar_avisos() returns void language sql security definer set search_path = '' as $$
   select net.http_post(url := funcao, headers := jsonb_build_object('Content-Type', 'application/json', 'x-ic-segredo', segredo), body := '{}'::jsonb, timeout_milliseconds := 60000) from ic_interno.avisos where funcao is not null

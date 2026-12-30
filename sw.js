@@ -1,6 +1,6 @@
 // Guarda só as telas do app (nunca dados nem receitas) para ele abrir rápido e com internet ruim.
 // Sempre tenta a versão nova primeiro.
-const SITE = 'ic-receitas-clinica-', CAIXA = SITE + '2', BASE = ["./", "estilo.css", "supabase.js", "config.js", "comum.js", "servidor.js", "instalar.js", "clinica.js", "inicio.js", "font/belleza.woff2", "font/figtree.woff2", "img/abertura.jpg"];
+const SITE = 'ic-receitas-clinica-', CAIXA = SITE + '3', BASE = ["./", "estilo.css", "supabase.js", "config.js", "comum.js", "servidor.js", "instalar.js", "clinica.js", "copia.js", "inicio.js", "font/belleza.woff2", "font/figtree.woff2", "img/abertura.jpg"];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAIXA).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => (n.startsWith(SITE) && n !== CAIXA) || n.startsWith('ic-doutora-')).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

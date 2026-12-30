@@ -24,7 +24,7 @@ CTELAS.hoje = () => `<div class="mh"><div><h1>Hoje</h1><p class="soft">${fmt(hoj
   + (paraRemarcar().length ? secao('Pediram para remarcar', '', paraRemarcar().map(c => linhaConsulta(c, `<button class="b p s" data-a="editarConsulta" data-id="${esc(c.id)}">Mudar a data</button>`)), '') : '')
   + (semResposta().length ? secao('Quem veio?', 'Só quem veio aparece nas últimas consultas do paciente.', semResposta().map(c => linhaConsulta(c, veioFaltou(c))), '') : '')
   + secao('Consultas de hoje', '', deHoje().map(c => linhaConsulta(c, situacao(c) + veioFaltou(c))), 'Nenhuma consulta hoje.')
-  + secao('Avisar pelo WhatsApp', 'A mensagem já abre escrita. É só conferir e enviar.', paraAvisar().map(c => { const t = telOk(P(c.pac).tel); return linhaConsulta(c, `<span class="pill ${etapa(c) === 'dia' ? 'v' : 'am'}">${tituloEtapa(c)}</span>` + (t ? `<a class="b p s" data-a="avisei" data-id="${esc(c.id)}" href="${esc(zap(t, textoAviso(c)))}" target="_blank" rel="noopener">${ic('message-circle')}Avisar</a>` : `<button class="b s" data-a="editarPaciente" data-id="${esc(c.pac)}">Pôr o WhatsApp</button>`)); }), 'Todo mundo já foi avisado.');
+  + secao('Avisar pelo WhatsApp', 'A mensagem já abre escrita. É só conferir e enviar.', paraAvisar().map(c => { const t = telOk(P(c.pac).tel); return linhaConsulta(c, `<span class="pill ${etapa(c) === 'dia' ? 'v' : 'am'}">${tituloEtapa(c)}</span>` + (t ? `<a class="b p s" data-a="avisei" data-id="${esc(c.id)}" href="${esc(zap(t, textoAviso(c)))}" target="_blank" rel="noopener">${ic('message-circle')}Avisar</a>` : `<button class="b s" data-a="editarPaciente" data-id="${esc(c.pac)}">Pôr o WhatsApp</button>`)); }), 'Todo mundo já foi avisado.') + secaoCopia();
 const combina = p => norm(p.nome).includes(norm(Cli.busca));
 CTELAS.pacientes = () => {
   const l = [...S.pacientes].sort((a, b) => a.nome.localeCompare(b.nome, 'pt')), p = P(Cli.pac) || l[0];
@@ -100,6 +100,7 @@ TROCAS.receitaArquivo = async (d, e) => {
   const trocar1 = `<label class="b s" for="rf" style="display:flex;width:fit-content;margin-top:12px">Trocar arquivo<input class="vh" id="rf" type="file" accept="image/*,application/pdf" data-c="receitaArquivo"></label>`;
   if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
     if (f.size > 20 * 1048576) return jerro('Este PDF tem mais de 20 MB. Escolha um menor.');
+    if (!f.size) return jerro('Este PDF está vazio. Escolha outro.');
     const ass = await temAssinatura(f); Object.assign(arg, { blob: f.type === 'application/pdf' ? f : new Blob([f], { type: 'application/pdf' }), tipo: 'pdf', assinado: ass });
     $('#rprev').innerHTML = `<div class="vz" style="padding:22px">${ic('file-text')}<b style="overflow-wrap:anywhere">${esc(f.name)}</b><p>${ass ? 'Tem assinatura digital. O arquivo vai inteiro, sem mudar nada.' : 'Não achei assinatura digital neste PDF. A farmácia pode recusar para antibiótico e remédio controlado.'}</p></div>${trocar1}`;
   } else try {
@@ -116,7 +117,7 @@ Object.assign(ENVIOS, {
     const email = txt(f, 'email').toLowerCase(), { error } = await sb.auth.signInWithPassword({ email, password: String(f.get('senha') || '') }), campo = $('#senha');
     if (error) { if (campo) campo.value = ''; if (/invalid/i.test(error.message)) return erroLogin('E-mail ou senha errados.'); throw error; }
     if (!(await rpc('ic_quem_sou')).equipe) { await sb.auth.signOut({ scope: 'local' }); return erroLogin('Esta conta ainda não foi liberada. No Supabase, rode o arquivo 2-conta-da-clinica.sql com este e-mail.'); }
-    lsSet('ic-clinica-conta', email); Cli.trocarConta = false; Cli.dentro = true; await abrirDados(); scrollTo(0, 0);
+    lsSet('ic-clinica-conta', email); Cli.trocarConta = false; Cli.dentro = true; if (await abrirDados()) copiaDoDia(); scrollTo(0, 0);
   },
   paciente: async f => {
     const id = Janela.arg.id, nome = txt(f, 'nome'), tel = txt(f, 'tel');
@@ -142,7 +143,7 @@ const comecar = async () => {
   const { data } = await sb.auth.getSession();
   if (!data.session) { Cli.dentro = false; Banco.estado = 'fechado'; return pintar(); }
   Banco.estado = 'abrindo'; Cli.dentro = true; pintar();
-  try { if ((await rpc('ic_quem_sou')).equipe) await abrirDados(); else await trancar(); } catch (e) { Banco.estado = 'fora'; Banco.erro = motivo(e); pintar(); }
+  try { if ((await rpc('ic_quem_sou')).equipe) { if (await abrirDados()) copiaDoDia(); } else await trancar(); } catch (e) { Banco.estado = 'fora'; Banco.erro = motivo(e); pintar(); }
 };
 const depoisDePintar = () => {};
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && Cli.dentro) setTimeout(() => trancar('A entrada venceu. Digite a senha de novo.'), 0); });
