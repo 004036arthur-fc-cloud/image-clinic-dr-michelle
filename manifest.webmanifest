@@ -1,7 +1,8 @@
 {
- "name": "Image Clinic Doutora",
- "short_name": "IC Doutora",
- "description": "Mensagens e rotinas dos pacientes.",
+ "id": "./",
+ "name": "Image Clinic: clínica",
+ "short_name": "Clínica IC",
+ "description": "Área da equipe da Image Clinic.",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",
