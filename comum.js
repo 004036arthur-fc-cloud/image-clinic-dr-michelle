@@ -111,7 +111,7 @@ const ultimasDe = p => p.criou ? S.consultas.filter(c => c.pac === p.id && c.sta
 const noticiasTodas = () => [...S.noticias].sort((a, b) => b.ts - a.ts);
 
 // ---------- Partes que se repetem ----------
-// Enquanto o endereço da foto não chega do servidor, mostra um fundo areia
+// Enquanto o endereço da foto não chega do servidor, mostra um fundo creme
 const foto = (u, alt = '') => u ? `<img src="${esc(u)}" alt="${alt}" loading="lazy">` : '<span class="foto0"></span>';
 const blocoData = d => `<span class="q"><b>${lerData(d).getDate()}</b><small>${fmt(d, { month: 'short' }).replace('.', '')}</small></span>`;
 const cartaoReceita = (r, acao = 'verReceita') => `<button class="rc${r.cancelada ? ' x' : ''}" data-a="${acao}" data-id="${esc(r.id)}"><span class="fo">${r.tipo === 'pdf' ? `<span class="pdf">${ic('file-text')}<span>Receita em PDF</span></span>` : foto(url(r), 'Foto da receita')}${r.cancelada ? '<span class="pill r">Cancelada</span>' : acao === 'verReceita' && !r.vista ? '<span class="pill v">Nova</span>' : ''}</span><span><b>${esc(r.titulo || 'Receita')}</b><span class="soft sm">${longa(deTs(r.ts))}</span></span></button>`;
